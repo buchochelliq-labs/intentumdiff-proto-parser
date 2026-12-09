@@ -223,6 +223,31 @@ export!(ProtoParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        ProtoParser::process(source.to_string(), "proto".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        ProtoParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("service.proto", "", "proto"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "proto",
+        language_ids: ["proto"],
+        samples: [
+            &ProtoParser::example("proto".to_string()).old,
+            &ProtoParser::example("proto".to_string()).new,
+        ],
+        exported_grammar_id: ProtoParser::grammar_id,
+        exported_language_ids: ProtoParser::language_ids,
+    }
     use intentumdiff_plugin_sdk::tree::SemanticNode;
 
     fn labels_by_type(node: &SemanticNode, node_type: &str, out: &mut Vec<String>) {
